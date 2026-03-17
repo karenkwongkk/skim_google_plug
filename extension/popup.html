@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Skim</title>
+  <link rel="stylesheet" href="./popup.css" />
+</head>
+<body>
+  <main class="plugin" aria-label="Skim panel">
+    <header class="frame-head">
+      <div class="brand"><span class="logo">S</span>Skim</div>
+      <div class="head-actions">
+        <label class="size-picker" for="panel-size-select">
+          <span class="size-picker-label" id="panel-size-label">高度</span>
+          <select id="panel-size-select" aria-label="panel size">
+            <option value="auto">自动</option>
+            <option value="small">紧凑</option>
+            <option value="medium">标准</option>
+            <option value="large">扩展</option>
+          </select>
+        </label>
+        <button class="icon-btn settings-btn" aria-label="open settings" id="settings-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V22a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H2a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.1a1.65 1.65 0 0 0 1-1.51V2a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.1a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.1a1.65 1.65 0 0 0 1.51 1H22a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span id="settings-btn-label">Settings</span>
+        </button>
+      </div>
+    </header>
+
+    <section id="screen-trigger" class="screen active" aria-label="trigger">
+      <div class="panel">
+        <div class="lang-switch" aria-label="output language">
+          <button class="lang-btn" type="button" data-lang="en" aria-pressed="true">EN</button>
+          <span>|</span>
+          <button class="lang-btn" type="button" data-lang="zh" aria-pressed="false">简体中文</button>
+        </div>
+
+        <div class="actions trigger-actions">
+          <button class="primary" type="button" id="generate-btn">Generate Summary</button>
+        </div>
+      </div>
+      <div class="panel compact">
+        <p class="hint" id="support-hint">YouTube supported for now (Bilibili coming soon)</p>
+      </div>
+    </section>
+
+    <section id="screen-progress" class="screen" aria-label="progress">
+      <div class="panel">
+        <div class="progress-wrap" aria-live="polite">
+          <div class="progress-headline">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="progress-headline-text">AI is generating the content summary</span>
+            <strong id="percent" class="percent">0%</strong>
+          </div>
+          <div class="bar" aria-label="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="bar-fill"></span>
+          </div>
+          <p class="progress-note" id="progress-note">AI is working, please wait a moment</p>
+        </div>
+
+        <h2 class="title-main" id="progress-main-title">Content Summary</h2>
+
+        <div class="error" id="error-box" role="alert"></div>
+        <div class="retry-wrap" id="retry-wrap">
+          <button class="primary" type="button" id="retry-btn">Retry</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-result" class="screen" aria-label="result">
+      <div class="panel">
+        <h2 class="title-sm" id="result-title">Content Summary</h2>
+        <div class="result-overview" id="summary-output"></div>
+        <div class="result-layout" id="result-sections"></div>
+        <div class="actions">
+          <button class="primary" type="button" id="download-btn">Download Markdown</button>
+        </div>
+      </div>
+      <div class="panel compact">
+        <p class="hint"><span id="output-lang-prefix">Output language: </span><span id="output-lang-label">English</span></p>
+      </div>
+    </section>
+
+    <section id="screen-settings" class="screen" aria-label="settings">
+      <div class="panel">
+        <form class="settings" autocomplete="off">
+          <div class="group">
+            <h3 id="asr-group-title">ASR Settings</h3>
+            <div class="field">
+              <label for="asr-provider" id="asr-provider-label">ASR Provider</label>
+              <select id="asr-provider">
+                <option value="groq_whisper">Groq Whisper</option>
+                <option value="openai_whisper">OpenAI Whisper</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="asr-key" id="asr-key-label">ASR API Key</label>
+              <input id="asr-key" type="password" placeholder="sk-xxxx" />
+            </div>
+          </div>
+
+          <div class="group">
+            <h3 id="llm-group-title">LLM Settings</h3>
+            <div class="field">
+              <label for="llm-provider" id="llm-provider-label">LLM Provider</label>
+              <select id="llm-provider">
+                <option value="openai">OpenAI</option>
+                <option value="deepseek">DeepSeek</option>
+                <option value="qwen">Qwen</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="llm-key" id="llm-key-label">LLM API Key</label>
+              <input id="llm-key" type="password" placeholder="sk-xxxx" />
+            </div>
+            <div class="field">
+              <label for="llm-model" id="llm-model-label">LLM Model</label>
+              <select id="llm-model"></select>
+            </div>
+          </div>
+
+          <div class="test-status" id="test-status"></div>
+
+          <div class="actions">
+            <button class="secondary" type="button" id="test-connection-btn">Test Connection</button>
+            <button class="primary" type="button" id="save-config-btn">Save Settings</button>
+          </div>
+        </form>
+      </div>
+      <div class="panel compact">
+        <p class="hint" id="storage-hint">Data is stored only in <code>chrome.storage.local</code> and never uploaded to a server.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="./posthog-analytics.js"></script>
+  <script src="./popup.js"></script>
+</body>
+</html>
